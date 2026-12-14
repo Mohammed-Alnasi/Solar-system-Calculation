@@ -376,46 +376,50 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 
-    .photo-capture-bar {
+    .photo-item-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
+      gap: 6px;
     }
-    .photo-capture-actions {
+    .photo-item-actions {
       display: flex;
+      align-items: center;
+      gap: 5px;
       flex-wrap: wrap;
-      gap: 8px;
     }
     .photo-count-badge {
-      font-size: 12.5px;
-      color: var(--muted);
-      font-weight: 600;
+      font-size: 11.5px;
+      color: var(--primary);
+      background: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
     }
-    .captured-photos-grid {
+    .item-photos-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .item-photos-grid:empty {
+      display: none;
     }
     .captured-photo-card {
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px;
-      background: var(--surface);
+      border-radius: 6px;
+      padding: 4px;
+      background: #fff;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       position: relative;
     }
     .captured-photo-thumb {
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 5px;
+      border-radius: 4px;
       overflow: hidden;
       background: #e2e8f0;
       position: relative;
@@ -429,15 +433,15 @@
     }
     .photo-del-btn {
       position: absolute;
-      top: 4px;
-      left: 4px;
-      width: 22px;
-      height: 22px;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       border: none;
-      background: rgba(185, 28, 28, 0.9);
+      background: rgba(185, 28, 28, 0.92);
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
       cursor: pointer;
       display: flex;
@@ -445,12 +449,24 @@
       justify-content: center;
       z-index: 2;
     }
+    .photo-cat-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .captured-photo-caption {
       width: 100%;
-      padding: 4px 6px;
+      padding: 3px 5px;
       border: 1px solid var(--border);
       border-radius: 4px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-family: inherit;
       background: #fff;
       color: var(--text);
@@ -532,11 +548,25 @@
       .section-card { break-inside: avoid; margin-bottom: 12px; }
       #photoSectionCard { break-inside: auto !important; }
       .section-hdr { break-after: avoid; }
-      .photo-item { break-inside: avoid; }
-      .captured-photos-grid {
+      .photo-list {
+        display: block !important;
+      }
+      .photo-item {
+        break-inside: auto !important;
+        margin-bottom: 10px !important;
+        background: #fff !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 8px !important;
+      }
+      .photo-item-top { break-after: avoid; }
+      .photo-count-badge {
+        background: #f1f5f9 !important;
+        border: 1px solid #cbd5e1;
+      }
+      .item-photos-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 12px !important;
-        margin-top: 10px !important;
+        margin-top: 8px !important;
       }
       .captured-photo-card {
         break-inside: avoid !important;
@@ -554,13 +584,17 @@
         height: 100% !important;
         object-fit: contain !important;
       }
+      .photo-cat-tag {
+        font-size: 11px !important;
+        background: #e2e8f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
       .captured-photo-caption {
         text-align: center !important;
         font-size: 11px !important;
         font-weight: 600 !important;
       }
-
-      .section-hdr { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 5px 10px; font-size: 12.5px; }
       .kpi-box, th, .calc-cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       input, select, textarea {
         border: none !important;
@@ -805,20 +839,12 @@
       <section class="section-card" id="photoSectionCard">
         <div class="section-hdr">
           <span>5. قائمة الصور المطلوبة في الموقع (<span class="ltr">Photo Checklist</span>)</span>
-          <button type="button" class="btn btn-accent btn-sm no-print" id="btnTakePhotoHdr">+ إضافة صورة</button>
+          <span class="save-badge no-print" id="totalPhotosBadge">إجمالي الصور: 0</span>
         </div>
         <div class="section-body">
           <div class="photo-list" id="photoList"></div>
-          <div class="photo-capture-bar no-print">
-            <div class="photo-capture-actions">
-              <button type="button" class="btn btn-accent btn-sm" id="btnTakePhoto">التقاط صورة بالكاميرا</button>
-              <button type="button" class="btn btn-light btn-sm" id="btnPickGallery" style="border:1px solid var(--border);">اختيار من المعرض</button>
-              <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
-              <input type="file" id="galleryInput" accept="image/*" multiple style="display:none;">
-            </div>
-            <span class="photo-count-badge" id="photoCountBadge">الصور المرفقة: 0</span>
-          </div>
-          <div class="captured-photos-grid" id="capturedPhotosGrid"></div>
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
+          <input type="file" id="galleryInput" accept="image/*" multiple style="display:none;">
         </div>
       </section>
 
@@ -884,12 +910,12 @@
         "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
       ];
       var PHOTO_ITEMS = [
-        { id: "p_meter", label: "صورة العداد الكهربائي (SEC) ورقم الحساب" },
-        { id: "p_breaker", label: "صورة القاطع الرئيسي ولوحة التوزيع (DB)" },
-        { id: "p_roof", label: "صور عامة للسطح / الأرض من عدة زوايا" },
-        { id: "p_shade", label: "صور مصادر التظليل (مباني، خزانات، أشجار)" },
-        { id: "p_inverter", label: "صورة موقع تركيب الإنفرتر ومسار الكابلات" },
-        { id: "p_extra", label: "صورة المولد أو المضخة (إن وجدت)" }
+        { id: "p_meter", shortTag: "العداد الكهربائي", label: "صورة العداد الكهربائي (SEC) ورقم الحساب" },
+        { id: "p_breaker", shortTag: "القاطع الرئيسي", label: "صورة القاطع الرئيسي ولوحة التوزيع (DB)" },
+        { id: "p_roof", shortTag: "السطح / الموقع", label: "صور عامة للسطح / الأرض من عدة زوايا" },
+        { id: "p_shade", shortTag: "مصادر التظليل", label: "صور مصادر التظليل (مباني، خزانات، أشجار)" },
+        { id: "p_inverter", shortTag: "موقع الإنفرتر", label: "صورة موقع تركيب الإنفرتر ومسار الكابلات" },
+        { id: "p_extra", shortTag: "المولد / المضخة", label: "صورة المولد أو المضخة (إن وجدت)" }
       ];
 
       // Official SEC Amended Tariff (CT2) + Breaker Fixed Fee + 15% VAT (silent calculation)
@@ -1056,44 +1082,62 @@
         document.getElementById("kpiDailyLoadKwh").textContent = (dayKwh + nightKwh).toFixed(1) + " kWh";
       }
 
+      function getTotalPhotosCount() {
+        var count = 0;
+        PHOTO_ITEMS.forEach(function (p) {
+          var saved = state.photos[p.id];
+          if (saved && Array.isArray(saved.images)) count += saved.images.length;
+        });
+        return count;
+      }
+
+      function updateTotalPhotosBadge() {
+        var badge = document.getElementById("totalPhotosBadge");
+        if (badge) badge.textContent = "إجمالي الصور: " + getTotalPhotosCount();
+      }
+
       function renderPhotos() {
         var box = document.getElementById("photoList");
         box.innerHTML = "";
         PHOTO_ITEMS.forEach(function (p) {
-          var saved = state.photos[p.id] || { checked: false, note: "" };
+          if (!state.photos[p.id]) state.photos[p.id] = { checked: false, note: "", images: [] };
+          var saved = state.photos[p.id];
+          if (!Array.isArray(saved.images)) saved.images = [];
+          var imgCards = saved.images.map(function (item, idx) {
+            return (
+              "<div class='captured-photo-card'>" +
+                "<div class='captured-photo-thumb' data-zoom-cat='" + p.id + "' data-zoom-idx='" + idx + "'>" +
+                  "<button type='button' class='photo-del-btn no-print' data-del-cat='" + p.id + "' data-del-idx='" + idx + "' title='حذف الصورة'>×</button>" +
+                  "<img src='" + item.dataUrl + "' alt='" + escapeHtml(p.shortTag) + " " + (idx + 1) + "'>" +
+                "</div>" +
+                "<div class='photo-cat-tag'>" + escapeHtml(p.shortTag) + " (" + (idx + 1) + ")</div>" +
+                "<input type='text' class='captured-photo-caption' data-cap-cat='" + p.id + "' data-cap-idx='" + idx + "' value='" + escapeHtml(item.caption || "") + "' placeholder='وصف إضافي...'>" +
+              "</div>"
+            );
+          }).join("");
+
           var div = document.createElement("div");
           div.className = "photo-item";
           div.innerHTML =
-            "<label class='photo-check'>" +
-              "<input type='checkbox' data-photo-check='" + p.id + "'" + (saved.checked ? " checked" : "") + ">" +
-              "<span>" + p.label + "</span>" +
-            "</label>" +
-            "<input type='text' data-photo-note='" + p.id + "' value='" + escapeHtml(saved.note || "") + "' placeholder='ملاحظة أو عدد الصور...'>";
+            "<div class='photo-item-top'>" +
+              "<label class='photo-check'>" +
+                "<input type='checkbox' data-photo-check='" + p.id + "'" + (saved.checked ? " checked" : "") + ">" +
+                "<span>" + p.label + "</span>" +
+              "</label>" +
+              "<div class='photo-item-actions no-print'>" +
+                "<span class='photo-count-badge'>" + saved.images.length + " صور</span>" +
+                "<button type='button' class='btn btn-accent btn-sm' data-cam-for='" + p.id + "'>+ كاميرا</button>" +
+                "<button type='button' class='btn btn-light btn-sm' data-gal-for='" + p.id + "' style='border:1px solid var(--border);'>معرض</button>" +
+              "</div>" +
+            "</div>" +
+            "<input type='text' data-photo-note='" + p.id + "' value='" + escapeHtml(saved.note || "") + "' placeholder='ملاحظة حول هذا البند...'>" +
+            "<div class='item-photos-grid'>" + imgCards + "</div>";
           box.appendChild(div);
         });
+        updateTotalPhotosBadge();
       }
 
-
-      function renderCapturedPhotos() {
-        var grid = document.getElementById("capturedPhotosGrid");
-        var badge = document.getElementById("photoCountBadge");
-        if (badge) badge.textContent = "الصور المرفقة: " + state.capturedPhotos.length;
-        if (!grid) return;
-        grid.innerHTML = "";
-        state.capturedPhotos.forEach(function (item, idx) {
-          var card = document.createElement("div");
-          card.className = "captured-photo-card";
-          card.innerHTML =
-            "<div class='captured-photo-thumb' data-zoom-idx='" + idx + "'>" +
-              "<button type='button' class='photo-del-btn no-print' data-del-photo='" + idx + "' title='حذف الصورة'>×</button>" +
-              "<img src='" + item.dataUrl + "' alt='صورة الموقع " + (idx + 1) + "'>" +
-            "</div>" +
-            "<input type='text' class='captured-photo-caption' data-cap-idx='" + idx + "' value='" + escapeHtml(item.caption || "") + "' placeholder='وصف الصورة...'>";
-          grid.appendChild(card);
-        });
-      }
-
-      function compressAndAddImage(file) {
+      function compressAndAddImage(file, catId) {
         if (!file || !file.type || file.type.indexOf("image/") !== 0) return;
         var reader = new FileReader();
         reader.onload = function (ev) {
@@ -1117,10 +1161,14 @@
             var ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
             var compressedUrl = canvas.toDataURL("image/jpeg", 0.78);
-            state.capturedPhotos.push({ dataUrl: compressedUrl, caption: "" });
-            renderCapturedPhotos();
+            var targetId = catId || PHOTO_ITEMS[0].id;
+            if (!state.photos[targetId]) state.photos[targetId] = { checked: false, note: "", images: [] };
+            if (!Array.isArray(state.photos[targetId].images)) state.photos[targetId].images = [];
+            state.photos[targetId].images.push({ dataUrl: compressedUrl, caption: "" });
+            state.photos[targetId].checked = true;
+            renderPhotos();
             saveState();
-            showToast("تمت إضافة الصورة وحفظها");
+            showToast("تمت إضافة الصورة لقسم " + (PHOTO_ITEMS.filter(function (x) { return x.id === targetId; })[0] || { shortTag: "" }).shortTag);
           };
           img.src = ev.target.result;
         };
@@ -1172,7 +1220,6 @@
         renderBills();
         renderLoads();
         renderPhotos();
-        renderCapturedPhotos();
 
         document.getElementById("billsBody").addEventListener("input", function (e) {
           var idx = e.target.getAttribute("data-bill-idx");
@@ -1222,10 +1269,19 @@
           saveState();
         });
 
+        var activePhotoCategory = PHOTO_ITEMS[0].id;
+
+        function handlePhotoFiles(fileList) {
+          if (!fileList || !fileList.length) return;
+          for (var i = 0; i < fileList.length; i++) {
+            compressAndAddImage(fileList[i], activePhotoCategory);
+          }
+        }
+
         document.getElementById("photoList").addEventListener("change", function (e) {
           var id = e.target.getAttribute("data-photo-check");
           if (id) {
-            if (!state.photos[id]) state.photos[id] = { checked: false, note: "" };
+            if (!state.photos[id]) state.photos[id] = { checked: false, note: "", images: [] };
             state.photos[id].checked = e.target.checked;
             saveState();
           }
@@ -1234,51 +1290,46 @@
         document.getElementById("photoList").addEventListener("input", function (e) {
           var id = e.target.getAttribute("data-photo-note");
           if (id) {
-            if (!state.photos[id]) state.photos[id] = { checked: false, note: "" };
+            if (!state.photos[id]) state.photos[id] = { checked: false, note: "", images: [] };
             state.photos[id].note = e.target.value;
-            saveState();
-          }
-        });
-
-
-        function handlePhotoFiles(fileList) {
-          if (!fileList || !fileList.length) return;
-          for (var i = 0; i < fileList.length; i++) {
-            compressAndAddImage(fileList[i]);
-          }
-        }
-
-        document.getElementById("btnTakePhotoHdr").addEventListener("click", function () {
-          document.getElementById("cameraInput").click();
-        });
-        document.getElementById("btnTakePhoto").addEventListener("click", function () {
-          document.getElementById("cameraInput").click();
-        });
-        document.getElementById("btnPickGallery").addEventListener("click", function () {
-          document.getElementById("galleryInput").click();
-        });
-        document.getElementById("cameraInput").addEventListener("change", function (e) {
-          handlePhotoFiles(e.target.files);
-          e.target.value = "";
-        });
-        document.getElementById("galleryInput").addEventListener("change", function (e) {
-          handlePhotoFiles(e.target.files);
-          e.target.value = "";
-        });
-
-        document.getElementById("capturedPhotosGrid").addEventListener("click", function (e) {
-          var delIdx = e.target.getAttribute("data-del-photo");
-          if (delIdx !== null) {
-            e.stopPropagation();
-            state.capturedPhotos.splice(Number(delIdx), 1);
-            renderCapturedPhotos();
             saveState();
             return;
           }
-          var thumb = e.target.closest("[data-zoom-idx]");
+          var capCat = e.target.getAttribute("data-cap-cat");
+          var capIdx = e.target.getAttribute("data-cap-idx");
+          if (capCat && capIdx !== null && state.photos[capCat] && state.photos[capCat].images[Number(capIdx)]) {
+            state.photos[capCat].images[Number(capIdx)].caption = e.target.value;
+            saveState();
+          }
+        });
+
+        document.getElementById("photoList").addEventListener("click", function (e) {
+          var camFor = e.target.getAttribute("data-cam-for");
+          if (camFor) {
+            activePhotoCategory = camFor;
+            document.getElementById("cameraInput").click();
+            return;
+          }
+          var galFor = e.target.getAttribute("data-gal-for");
+          if (galFor) {
+            activePhotoCategory = galFor;
+            document.getElementById("galleryInput").click();
+            return;
+          }
+          var delCat = e.target.getAttribute("data-del-cat");
+          var delIdx = e.target.getAttribute("data-del-idx");
+          if (delCat && delIdx !== null && state.photos[delCat] && Array.isArray(state.photos[delCat].images)) {
+            e.stopPropagation();
+            state.photos[delCat].images.splice(Number(delIdx), 1);
+            renderPhotos();
+            saveState();
+            return;
+          }
+          var thumb = e.target.closest("[data-zoom-cat]");
           if (thumb) {
-            var idx = Number(thumb.getAttribute("data-zoom-idx"));
-            var item = state.capturedPhotos[idx];
+            var zCat = thumb.getAttribute("data-zoom-cat");
+            var zIdx = Number(thumb.getAttribute("data-zoom-idx"));
+            var item = state.photos[zCat] && state.photos[zCat].images && state.photos[zCat].images[zIdx];
             if (item) {
               document.getElementById("lightboxImg").src = item.dataUrl;
               document.getElementById("photoLightbox").style.display = "flex";
@@ -1286,12 +1337,13 @@
           }
         });
 
-        document.getElementById("capturedPhotosGrid").addEventListener("input", function (e) {
-          var capIdx = e.target.getAttribute("data-cap-idx");
-          if (capIdx !== null && state.capturedPhotos[Number(capIdx)]) {
-            state.capturedPhotos[Number(capIdx)].caption = e.target.value;
-            saveState();
-          }
+        document.getElementById("cameraInput").addEventListener("change", function (e) {
+          handlePhotoFiles(e.target.files);
+          e.target.value = "";
+        });
+        document.getElementById("galleryInput").addEventListener("change", function (e) {
+          handlePhotoFiles(e.target.files);
+          e.target.value = "";
         });
 
         document.getElementById("btnCloseLightbox").addEventListener("click", function () {
@@ -1358,7 +1410,7 @@
             " | متوسط الفاتورة التقديرية: " + document.getElementById("kpiAvgSar").textContent + "\n" +
             "الأحمال المحصورة: " + document.getElementById("kpiTotalKw").textContent +
             " | الطاقة اليومية: " + document.getElementById("kpiDailyLoadKwh").textContent + "\n" +
-            "الصور المرفقة: " + state.capturedPhotos.length + "\n" +
+            "الصور المرفقة: " + getTotalPhotosCount() + "\n" +
             "ملاحظات: " + (f.siteNotes || "-");
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(function () {
@@ -1391,7 +1443,6 @@
           renderBills();
           renderLoads();
           renderPhotos();
-        renderCapturedPhotos();
           saveState();
           document.getElementById("resetModal").style.display = "none";
           showToast("تم تجهيز استبيان جديد");
